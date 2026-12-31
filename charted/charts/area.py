@@ -105,6 +105,8 @@ class AreaChart(Chart):
         theme: Optional theme configuration.
         series_names: Names for each series (shown in legend).
         series_styles: Per-series style overrides.
+        legend: Reserve space for a series legend at "top", "right" or
+            "bottom". The default "none" keeps the existing layout.
         annotations: Optional list of annotation objects (LineAnnotation,
             BoxAnnotation, LabelAnnotation) drawn in the plot area.
 
@@ -146,6 +148,7 @@ class AreaChart(Chart):
         reference_lines: list[ReferenceLineDict] | None = None,
         colors: list[str] | None = None,
         domain_padding: float | None = None,
+        legend: str = "none",
     ):
         if curve not in VALID_CURVES:
             raise ValueError(
@@ -180,6 +183,7 @@ class AreaChart(Chart):
             reference_lines=reference_lines,
             colors=colors,
             domain_padding=domain_padding,
+            legend=legend,
         )
 
     @property

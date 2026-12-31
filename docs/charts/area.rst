@@ -39,6 +39,10 @@ Overlapping area fills for comparing multiple data series::
 .. image:: ../examples/area_multi.svg
    :width: 100%
 
+Pass ``legend="top"``, ``legend="right"``, or ``legend="bottom"`` to reserve
+space for the series names outside the plot. The default ``legend="none"``
+keeps the existing layout without reserving extra space.
+
 Customizing Fill Opacity
 ------------------------
 
