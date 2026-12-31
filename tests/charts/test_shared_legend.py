@@ -2,11 +2,12 @@
 
 The scatter chart's reserved-band legend was generalized into a mixin that
 every multi-series chart can use. These tests cover the generalized behaviour
-across line, column, box and pie, plus the backward-compatibility guarantees.
+across line, area, column, box and pie, plus the backward-compatibility guarantees.
 """
 
 import pytest
 
+from charted.charts.area import AreaChart
 from charted.charts.box import BoxPlot
 from charted.charts.column import ColumnChart
 from charted.charts.line import LineChart
@@ -24,6 +25,26 @@ def _two_series_line(**kwargs):
 
 class TestSharedLegendLayout:
     """Reserved-band placement for axis charts."""
+
+    @pytest.mark.parametrize("position", ["top", "right", "bottom", "none"])
+    def test_area_chart_legend(self, position):
+        data = [[1, 2, 3, 4], [2, 3, 1, 2]]
+        names = ["Alpha", "Beta"]
+        plain = AreaChart(data=data, series_names=names)
+        chart = AreaChart(data=data, series_names=names, legend=position)
+
+        assert chart.layout.legend_position == position
+        if position == "none":
+            assert chart.to_svg() == plain.to_svg()
+            return
+
+        if position == "right":
+            assert chart.plot_width < plain.plot_width
+        else:
+            assert chart.plot_height < plain.plot_height
+        svg = chart.to_svg()
+        for name in names:
+            assert svg.count(f">{name}</text>") == 1
 
     def test_default_none_reserves_no_space(self):
         plain = _two_series_line()
