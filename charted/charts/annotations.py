@@ -91,11 +91,11 @@ class LineAnnotation:
         )
         if self._ref_line == "h":
             assert self._ref_value is not None
-            y = chart.plot_height - chart.y_axis.reproject(self._ref_value)
+            y = chart.plot_height - chart.y_axis.reference_position(self._ref_value)
             return self._dashed_path(f"M0 {y} h{chart.plot_width}", color, width)
         if self._ref_line == "v":
             assert self._ref_value is not None
-            x = chart.x_axis.reproject(self._ref_value)
+            x = chart.x_axis.reference_position(self._ref_value)
             return self._dashed_path(f"M{x} 0 v{chart.plot_height}", color, width)
 
         x0, y0 = _project(chart, *self.start)

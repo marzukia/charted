@@ -139,7 +139,7 @@ class ChartReferenceLayerMixin:
                     # to a clipped one. Sit it just below the line by default
                     # (there is usually more clear space below a target line than
                     # above it) and nudge it off any gridline it would touch.
-                    y = self.plot_height - chart.y_axis.reproject(value)
+                    y = self.plot_height - chart.y_axis.reference_position(value)
                     label_x = self.plot_width - 4
                     gap = label_font_size * 0.5
                     # Candidate baseline below the line; flip above if that pushes
@@ -171,7 +171,7 @@ class ChartReferenceLayerMixin:
                         )
                     )
                 else:
-                    x = chart.x_axis.reproject(value)
+                    x = chart.x_axis.reference_position(value)
                     # Keep the label fully on-canvas: anchor it to the left of the
                     # line when it would otherwise overflow the right edge.
                     if x + 4 + text_w > self.plot_width:

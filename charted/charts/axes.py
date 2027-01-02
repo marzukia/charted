@@ -336,6 +336,12 @@ class Axis(G):
     def reproject(self, value: float) -> float:
         raise Exception("reproject not implemented for instance of Axis.")
 
+    def reference_position(self, value: float) -> float:
+        """Place a reference at an absolute position even on a signed stack."""
+        if self.stacked and self.axis_dimension.min_value < 0:
+            value -= self.axis_dimension.min_value
+        return self.reproject(value)
+
     @property
     def zero(self) -> float:
         # Zero has no meaning on a log scale (and may be outside a time
