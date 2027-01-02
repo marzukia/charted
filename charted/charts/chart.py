@@ -357,24 +357,10 @@ class Chart(
             legend_extent=legend_layout_extent,
         )
 
-        # Build scale instances from the data domain. None/linear leaves the
-        # axis on its default LinearScale path (behaviour unchanged).
-        x_scale_inst = self._build_scale(x_scale, self.x_data)
-        y_scale_inst = self._build_scale(y_scale, self.y_data)
-        self._x_scale = x_scale_inst
-        self._y_scale = y_scale_inst
-
-        # Bar/column geometry fills from a zero baseline, which has no meaning
-        # on a log scale (no zero) or a time scale. Applying one to the value
-        # axis renders garbage (bars collapse to uniform height), so reject it
-        # up front. The value axis is Y for column/area/histogram and X for
-        # horizontal bar charts.
-        self._reject_unsupported_scales(chart_type, x_scale_inst, y_scale_inst)
-
+        value_axis = self._BAR_VALUE_AXIS.get(cast("str", chart_type))
         # Apply fixed-domain (x_range/y_range) or fractional domain_padding by
         # anchoring the data the axes derive their min/max from. None leaves the
         # axis data untouched, so the auto-fit domain is unchanged.
-        value_axis = self._BAR_VALUE_AXIS.get(cast("str", chart_type))
         x_axis_data = self._anchor_axis_data(
             self.x_data,
             self._x_range,
@@ -387,6 +373,41 @@ class Chart(
             zero_baseline=(value_axis == "y"),
             stacked=(value_axis == "y" and self.y_stacked),
         )
+
+        # Include targets in auto-fit numeric domains without changing the
+        # plotted series, explicit ranges, or the number of category slots.
+        x_domain = self.x_data
+        y_domain = self.y_data
+        if self._v_lines and self._x_range is None and x_data is not None:
+            x_domain = x_axis_data = self._anchor_axis_data(
+                x_axis_data,
+                (min(self._v_lines), max(self._v_lines)),
+                stacked=(value_axis == "x" and self.x_stacked),
+            )
+        if (
+            self._h_lines
+            and self._y_range is None
+            and chart_type not in ("bar", "gantt")
+        ):
+            y_domain = y_axis_data = self._anchor_axis_data(
+                y_axis_data,
+                (min(self._h_lines), max(self._h_lines)),
+                stacked=(value_axis == "y" and self.y_stacked),
+            )
+
+        # Build scale instances from the data domain. None/linear leaves the
+        # axis on its default LinearScale path (behaviour unchanged).
+        x_scale_inst = self._build_scale(x_scale, x_domain)
+        y_scale_inst = self._build_scale(y_scale, y_domain)
+        self._x_scale = x_scale_inst
+        self._y_scale = y_scale_inst
+
+        # Bar/column geometry fills from a zero baseline, which has no meaning
+        # on a log scale (no zero) or a time scale. Applying one to the value
+        # axis renders garbage (bars collapse to uniform height), so reject it
+        # up front. The value axis is Y for column/area/histogram and X for
+        # horizontal bar charts.
+        self._reject_unsupported_scales(chart_type, x_scale_inst, y_scale_inst)
 
         # Build the gridline config. When the theme requests no extra weight,
         # dash pattern, or minor lines, fall back to the plain colour string so

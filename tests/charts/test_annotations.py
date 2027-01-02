@@ -5,7 +5,7 @@ chart axes, rendered inside the plot-area group alongside legacy reference
 lines (h_lines / v_lines).
 """
 
-from charted import AreaChart, ScatterChart
+from charted import AreaChart, BarChart, ColumnChart, LineChart, ScatterChart
 from charted.charts.annotations import (
     BoxAnnotation,
     LabelAnnotation,
@@ -19,6 +19,41 @@ def _chart(**kwargs):
         y_data=[0, 50, 100],
         **kwargs,
     )
+
+
+def test_horizontal_target_expands_the_plot_without_adding_data():
+    chart = LineChart(data=[1, 2, 3, 4], labels=list("abcd"), h_lines=[10])
+    assert 0 <= chart.y_axis.reproject(10) <= chart.plot_height
+    assert chart.y_data == [[1, 2, 3, 4]]
+    assert len(chart.x_axis.labels) == 4
+
+
+def test_reference_lines_expand_both_numeric_axes():
+    chart = _chart(v_lines=[-5, 15], reference_lines=[{"value": 150, "label": "goal"}])
+    assert (
+        0 <= chart.x_axis.reproject(-5) < chart.x_axis.reproject(15) <= chart.plot_width
+    )
+    assert 0 <= chart.y_axis.reproject(150) <= chart.plot_height
+    assert "goal" in chart.html
+
+
+def test_target_is_not_added_to_a_column_stack():
+    chart = ColumnChart(data=[[1, 2, 3], [2, 3, 4]], h_lines=[10])
+    assert chart.y_axis.axis_dimension.max_value == 10
+    assert len(chart.y_values) == 2
+
+
+def test_negative_reference_uses_the_plot_origin_on_a_stacked_axis():
+    chart = ColumnChart(data=[1, 2, 3], h_lines=[-5])
+    assert f"M0 {chart.plot_height} h{chart.plot_width}" in chart.html
+    bar = BarChart(data=[1, 2, 3], v_lines=[-5], x_stacked=True)
+    assert f"M0.0 0 v{bar.plot_height}" in bar.html
+
+
+def test_explicit_ranges_take_priority_over_reference_lines():
+    chart = _chart(x_range=(0, 10), y_range=(0, 100), v_lines=[50], h_lines=[200])
+    assert chart.x_axis.axis_dimension.max_value == 10
+    assert chart.y_axis.axis_dimension.max_value == 100
 
 
 def test_line_annotation_renders_segment():
